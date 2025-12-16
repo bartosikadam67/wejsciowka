@@ -1,0 +1,295 @@
+---
+title: "Ćwiczenia 9"
+author: "Joanna Zyprych-Walczak"
+institute: "KMMiS, UPP"
+date: "2026"
+date-format: "[Programowanie w R, semestr zimowy ] 2025/2026"
+bibliography: references.bib
+execute:
+  echo: true
+format: 
+  revealjs:
+    theme: [default, style/theme.scss]
+    css: style/theme.css
+    html-math-method: mathml
+    margin-left: '3rem'
+    slide-number: true
+    navigation-mode: linear
+    embed-resources: true 
+    toc: false
+    toc-depth: 1
+    toc-title: "Plan przedmiotu"
+    show-slide-number: all
+    pdf-max-pages-per-slide: 1
+    code-block-bg: true
+    highlight-style: arrow
+progress: true
+menu: true
+smaller: true
+scrollable: false
+margin: 0.1
+revealOptions:
+  width: 1280
+  height: 720
+disable-layout: false
+transition: fade
+transition-speed: default
+engine: knitr
+---
+
+# Wprowadzenie do tworzenia prezentacji w Quatro
+
+
+::: {.callout-tip}
+Quarto to nowoczesne narzędzie do tworzenia prezentacji, raportów i dokumentów w oparciu o Markdown oraz języki R, Python i Julia.
+:::
+
+
+# Co to jest Quarto?
+
+
+- Następca RMarkdown  
+- Obsługuje wiele języków: R, Python, Julia, Observable  
+- Umożliwia tworzenie prezentacji, PDF, HTML, raportów  
+- Pliki mają rozszerzenie `.qmd`
+
+# Struktura pliku `.qmd`
+
+Każdy dokument składa się z:
+
+1. **Nagłówka YAML**  
+2. **Treści w Markdown**  
+3. **Chunków kodu (R, Python...)**
+
+Przykład:
+
+```
+---
+title: "Moja prezentacja"
+format: revealjs
+---
+
+# Slajd 1
+To jest slajd.
+```
+
+
+
+# Opcje w quatro
+
+::: callout-note 
+### Note
+To jest zwykła notatka (szara ramka).
+:::
+
+Tak wygląda z polskim napisem:
+
+::: {.callout-note title="Notatka"}
+To jest zwykła notatka (szara ramka).
+:::
+
+::: callout-tip
+### Tip
+Tutaj można dać poradę (zielona ramka).
+:::
+
+::: callout-important
+### Important
+Coś ważnego (niebieska ramka).
+:::
+
+# Opcje w quatro - c.d.
+
+::: callout-warning
+### Warning
+Uwaga! (żółta ramka).
+:::
+
+::: callout-caution
+### Caution
+Ostrzeżenie/ryzyko (czerwona ramka).
+:::
+
+
+# Tabele
+
+## Tabela w Markdown
+::: columns
+:::{.column width="50%"}
+```         
+Pierwszy nagłówek  | Drugi nagłówek
+------------------ | -------------
+komórka z treścią  | komórka z treścią
+komórka z treścią  | komórka z treścią
+```
+:::
+
+:::{.column width="50%"}
+Pierwszy nagłówek  | Drugi nagłówek
+------------------ | -------------
+komórka z treścią  | komórka z treścią
+komórka z treścią  | komórka z treścią
+:::
+:::
+
+
+
+## Tabela z R
+
+````{r}
+knitr::kable(head(iris), caption = "Tabela iris")
+````
+
+
+## Tabele z `kableExtra` 
+
+```{r, eval = TRUE, message=F}
+library(kableExtra)
+mtcars[1:4, 1:6] %>% 
+  kbl(caption = "Recreating booktabs style") %>%
+  kable_classic(full_width = F, html_font = "Palatino")
+```
+
+
+```{r}
+kable(mtcars[1:4, 1:6])  %>% 
+  kable_paper(c("striped", "hover"), full_width = F)
+```
+
+
+# Wykresy
+
+## Podstawowy wykres R
+
+````{r}
+plot(pressure)
+````
+
+
+## Wykres ggplot2
+
+````{r}
+library(ggplot2)
+
+ggplot(iris, aes(Sepal.Length, Petal.Length, color = Species)) +
+  geom_point() +
+  theme_minimal()
+````
+
+
+
+# Wykres interaktywny (Plotly)
+
+````{r}
+library(plotly)
+
+plot_ly(iris,
+        x = ~Sepal.Length,
+        y = ~Petal.Length,
+        type = "scatter",
+        mode = "markers",
+        color = ~Species)
+````
+
+
+
+# Obrazy i rysunki
+
+## Wstawienie obrazu
+
+
+::: columns
+:::{.column width="50%"}
+```         
+![logo](fig/pingwiny.png){fig-cap="Przykładowy rysunek" width=70%}
+```
+:::
+
+:::{.column width="50%"}
+![logo](fig/pingwiny.png){fig-cap="Przykładowy rysunek" width=70%}
+:::
+:::
+
+
+
+
+
+
+# Kod w środku tekstu
+
+-   Kod w środku tekstu umieszcza się za pomocą komendy `` `r ` ``.
+-   Może to być przydatne, jeśli w tekście mają być umieszczone właściwości występujące w danych
+
+
+Przykład dotyczący diamentów zawierał fragment:
+Średnia długość działki: `` `r "\u0060r mean(iris$Sepal.Length) \u0060"` ``
+
+Gdy ten plik zostanie skompilowany w miejscach chunk'ów pojawią się konkretne liczby:
+
+*Średnia długość działki: 5.843333 cm.*
+
+
+
+# Bibliografia
+
+Aby korzystać z bibliografii:
+
+1. Utwórz plik `references.bib`  
+2. Dodaj do YAML:
+
+
+**bibliography: references.bib**
+
+
+Zestaw pozycji literaturowych jest czystym plikiem z rozszerzeniem *\*.bib*, który zawiera pozycje w postaci:
+
+```         
+@Book{hadley2016,
+  author = {Hadley Wickham},
+  title = {ggplot2: Elegant Graphics for Data Analysis},
+  publisher = {Springer-Verlag New York},
+  year = {2016},
+  isbn = {978-3-319-24277-4},
+  url = {https://ggplot2.tidyverse.org},
+}
+```
+
+*Przykład, jak cytować:*
+
+**Zapis:** 
+
+Według \@hadley2016, analiza danych w R jest intuicyjna.
+
+**Pokaże w prezentacji:**
+
+Według @hadley2016, analiza danych w R jest intuicyjna.
+
+---
+
+# Layout slajdów
+
+## Dwie kolumny
+
+![](fig/kolumny.png)
+
+::: columns
+::: column
+Lewa część slajdu
+:::
+
+::: column
+Prawa część slajdu
+:::
+:::
+
+
+
+# Ćwiczenia - Stwórz prezentację
+
+1. Utwórz plik `prezentacja.qmd`
+2. Dodaj nagłówek YAML
+3. ZNAJDŹ DANE oraz pomyśl nad sposobem ich przedstawienia
+3. Dodaj ok 15 - 20 slajdów z każdym przedstawionym elementem tj. tabele, obrazy, wykresy, cytowania itd. Slajdy mają opowiadać o wybranych danych.
+4. Wyrenderuj dokument
+5. Wrzuć wszystko dotyczące prezentacji do githuba, do nowego repozytorium o nazwie prezentacja
+
